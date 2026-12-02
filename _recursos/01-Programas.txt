@@ -23,3 +23,8 @@
 
 --> Draw io: https://portableapps.com/apps/graphics_pictures/drawio-portable
 	Programa para hacer diagramas. Usado para mapa conceptual de una BBDD
+
+--> MySQL Workbench: cliente bbdd MySQL
+
+--> DBeaver: https://dbeaver.io/download/
+	cliente bbdd (admite muchas bbdd no solo MySQL)
