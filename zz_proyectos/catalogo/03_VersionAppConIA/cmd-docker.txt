@@ -1,0 +1,23 @@
+http://localhost:8080/
+
+http://localhost:8085/
+
+
+PS C:\Users\crist\Desktop\mis_proyectos\git\catalogo-biblioteca\biblioteca-app
+
+> docker compose up -d --build
+
+
+> docker compose up -d --build app_catalogo
+
+
+> docker logs --tail 50 app_catalogo
+
+> docker logs --tail 100 app_catalogo | grep -E "Exception:|Caused by:|CatalogoController"
+
+> docker logs --tail 100 app_catalogo | Select-String -Pattern "Exception:|Caused by:|CatalogoController"
+
+> docker logs --tail 150 app_catalogo | Select-String -Pattern "CatalogoController.java:45" -Context 15,0
+
+> docker logs --tail 250 app_catalogo | Select-String -Pattern "SQLSyntaxErrorException|InvalidDataAccessResourceUsageException|Exception:"
+

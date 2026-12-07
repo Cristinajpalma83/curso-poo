@@ -1,13 +1,26 @@
 -- FUENTES DE INFORMACIÓN
 
-INSERT INTO fuentes (id_fuente, fuente, url, info, descarga, descripcion)
+INSERT INTO fuentes (id_fuente, fuente, url, info, descarga, intercambio, descripcion)
 VALUES 
-    (1, 'listado manga', 'https://listadomanga.es', 1, 0, 'catalogo de manga, manhwa, manhua, novelas ligeras'),
-    (2, 'DocumaniaTV', 'https://documaniatv.com', 1, 0, 'página para consultar y ver documentales. Con F12 puedes acceder a la url para descargar el documental'),
-    (3, 'Animeoteca', 'https://animeoteca.com', 1, 0, 'catalogo de anime'),
-    (4, 'Filmaffinity', 'https://filmaffinity.com', 1, 0, 'catalogo de peliculas y series de todo tipo'),
-    (5, 'Quelibroleo', 'https://quelibroleo.com', 1, 0, 'libros'),
-    (6, 'Lecturalia', 'https://lecturalia.com', 1, 0, 'libros');
+    (1, 'listado manga', 'https://listadomanga.es', 1, 0, 0, 'catalogo de manga, manhwa, manhua, novelas ligeras'),
+    (2, 'DocumaniaTV', 'https://documaniatv.com', 1, 0, 0, 'página para consultar y ver documentales. Con F12 puedes acceder a la url para descargar el documental'),
+    (3, 'Animeoteca', 'https://animeoteca.com', 1, 0, 0, 'catalogo de anime'),
+    (4, 'Filmaffinity', 'https://filmaffinity.com', 1, 0, 0, 'catalogo de peliculas y series de todo tipo'),
+    (5, 'Quelibroleo', 'https://quelibroleo.com', 1, 0, 0, 'libros'),
+    (6, 'Lecturalia', 'https://lecturalia.com', 1, 0, 0, 'libros'),
+    (7, 'JKanime', 'https://jkanime.net/#', 0, 1, 0, 'Anime'),
+    (8, 'Animeflv.one', 'https://vww.animeflv.one/', 0, 1, 0, 'Anime'),
+    (9, 'Animeflv.or.at', 'https://animeflv.or.at/', 0, 1, 0, 'Anime'),
+    (10, 'Tomos Manga', 'https://tomosmanga.com/', 0, 1, 0, 'Manga'),
+    (11, 'Tu Comic Manga', 'https://tu-comic-manga.com/', 0, 1, 0, 'Manga'),
+    (12, 'Don Torrent', 'https://dontorrent.bargains/', 0, 1, 0, 'Torrents de Peliculas y Series'),
+    (13, 'Series 24', 'https://www.series24.sbs/', 0, 1, 0, 'Series'),
+    (14, 'Lectulandia', 'https://ww3.lectulandia.com/', 0, 1, 0, 'Ebooks'),
+    (15, 'Epubera', 'https://epubera1.com/', 0, 1, 0, 'Ebooks'),
+    (16, 'Mundo epub', 'https://mundoepublibre1.com/', 0, 1, 0, 'Ebooks'),
+    (17, 'Mundo Audiolibros', 'https://mundoaudiolibros.com/', 0, 1, 0, 'Audiolibros'),
+    (18, 'Reciclibros', 'https://www.reciclibros.com/', 0, 0, 1, 'Compra-venta de Libros de segunda mano'),
+    (19, 'Hamelyn', 'https://hamelyn.com/', 0, 0, 1, 'Compra-venta de Libros de segunda mano');
     
     
 -- TIPOS_SOPORTE
@@ -31,9 +44,9 @@ INSERT INTO tipos_formato (id_tipo_formato, tipo_formato, descripcion)
     (7, 'Videoclips', 'Producciones audiovisuales de corta duración en las que la música es el eje central que guía la narrativa, el montaje o la animación.');
     
 
--- SUBTIPOS_FORMATO
+-- FORMATOS
 
-INSERT INTO subtipos_formato (fk_tipo_formato, id_subtipo_formato, subtipo_formato, descripcion)
+INSERT INTO formatos (fk_tipo_formato, id_formato, formato, descripcion)
     VALUES 
     (1, 1, 'DOCUMENTAL', 'Producción audiovisual de carácter informativo o educativo que retrata la realidad, hechos históricos, biografías o fenómenos naturales sin ficción.'),
     (1, 2, 'SERIE DOCUMENTAL', 'Producción audiovisual de carácter informativo o educativo que se divide en episodios y temporadas'),
@@ -308,9 +321,13 @@ INSERT INTO subgeneros (fk_categoria_genero, fk_genero, id_subgenero, subgenero,
     (5,35, 160, 'Música Celta', 'Tradición de regiones atlánticas (Irlanda, Escocia, Galicia) con gaitas, flautas y violines.'),
     (5,35, 161, 'Bossa Nova', 'Fusión brasileña de samba y jazz de carácter suave, íntimo y armónicamente rico.'),
     (3,15,162,'Ciencia ficción - Distopía','Para subgeneros cuya temática principal es un mundo distópico'),
-    (3,15,163,'Ciencia ficción - Space Opera','La historia se ambienta en el Espacio exterior.');
-    
-    
+    (3,15,163,'Ciencia ficción - Space Opera','La historia se ambienta en el Espacio exterior.'),
+    (3,15,164,'Ciencia ficción - Post-apocalíptica','La historia se ambienta en un mundo destruido o al borde de la destrucción'),
+    (3,15,165,'Ciencia ficción - Viajes en el tiempo','Juega con saltos temporales, líneas alternativas o reescribe la historia a partir de un cambio pasado.'),
+    (3,15,166,'Ciencia ficción -Ciberpunk','Combina tecnología avanzada, redes, cibernética y corporaciones poderosas en entornos decadentes o más integrados.'),
+    (3,15,167,'Ciencia ficción -Biopunk','Explora la biotecnología y la genética; el solarpunk propone futuros ecológicos y sostenibles.'),
+    (3,15,168,'Ciencia ficción - Utopía','Imagina sociedades ideales o avanzadas gracias a la ciencia y la organización social.'),
+    (3,15,169,'Ciencia ficción - Steampunk','eimagina el futuro con estética retro inspirada en el vapor del siglo XIX o en la primera mitad del siglo XX.');
     
 -- ESTADOS
 INSERT INTO estados (id_estado, estado, descripcion)
@@ -752,3 +769,161 @@ INSERT INTO demografias (fk_categoria_demografia, id_demografia, demografia, ran
     (4,19, 'Música General / Comercial', 'Todo el resto de la producción musical se clasifica por género musical (pop, rock, clásica, urbana) y no por edad.', ''),
     (4,20, 'Etiqueta Explicit', 'No es una demografía como tal, pero las plataformas (Spotify, Apple Music) marcan con la etiqueta E las canciones con lenguaje malsonante o referencias adultas para que puedan ser filtradas mediante control parental.', '');
 
+
+-- CAMPOS_ADICIONALES_TITULO
+
+INSERT INTO config_campos_adicionales_titulo (id_config_campos_adicionales_titulo, fk_tipo_formato, fk_formato, fk_tipo_soporte, campo)
+    VALUES 
+    (1, 5, 18, 1, 'numero_saga'),
+    (2, 5, 19, 2, 'numero_saga'),
+    (3, 6, 20, 2, 'numero_saga'),
+    (4, 3, 13, 1, 'numero_saga'),
+    (5, 3, 13, 2, 'numero_saga'),
+    (6, 4, 14, 1, 'numero_saga'),
+    (7, 4, 14, 2, 'numero_saga'),
+    (8, 4, 15, 1, 'numero_saga'),
+    (9, 4, 15, 2, 'numero_saga'),
+    (10, 4, 16, 1, 'numero_saga'),
+    (11, 4, 16, 2, 'numero_saga'),
+    (12, 5, 17, 1, 'numero_saga'),
+    (13, 5, 17, 2, 'numero_saga'),
+    (15, 3, 13, 2, 'autor'),
+    (16, 4, 14, 1, 'autor'),
+    (17, 4, 14, 2, 'autor'),
+    (18, 4, 15, 1, 'autor'),
+    (19, 4, 15, 2, 'autor'),
+    (20, 4, 16, 1, 'autor'),
+    (21, 4, 16, 2, 'autor'),
+    (22, 5, 17, 1, 'autor'),
+    (23, 5, 17, 2, 'autor'),
+    (24, 5, 18, 1, 'autor'),
+    (25, 5, 19, 2, 'autor'),
+    (26, 6, 20, 2, 'autor'),
+    (27, 6, 20, 2, 'cantante_grupo'),
+    (28, 6, 25, 1, 'cantante_grupo'),
+    (29, 6, 26, 2, 'cantante_grupo'),
+    (30, 7, 27, 2, 'cantante_grupo'),
+    (31, 3, 13, 1, 'fk_editorial'),
+    (32, 3, 13, 2, 'fk_editorial'),
+    (33, 4, 14, 1, 'fk_editorial'),
+    (34, 4, 14, 2, 'fk_editorial'),
+    (35, 4, 15, 1, 'fk_editorial'),
+    (36, 4, 15, 2, 'fk_editorial'),
+    (37, 3, 13, 1, 'fk_tipo_encuadernacion'),
+    (38, 3, 13, 2, 'fk_tipo_encuadernacion'),
+    (39, 4, 14, 1, 'fk_tipo_encuadernacion'),
+    (40, 4, 14, 2, 'fk_tipo_encuadernacion'),
+    (41, 4, 15, 1, 'fk_tipo_encuadernacion'),
+    (42, 4, 15, 2, 'fk_tipo_encuadernacion'),
+    (43, 1, 3, 2, 'anio'),
+    (44, 1, 4, 2, 'anio'),
+    (45, 1, 5, 2, 'anio'),
+    (46, 1, 6, 2, 'anio'),
+    (47, 1, 7, 2, 'anio'),
+    (48, 2, 8, 2, 'anio'),
+    (49, 2, 9, 2, 'anio'),
+    (50, 2, 10, 2, 'anio'),
+    (51, 2, 11, 2, 'anio'),
+    (52, 2, 12, 2, 'anio'),
+    (53, 3, 13, 1, 'anio'),
+    (54, 3, 13, 2, 'anio'),
+    (55, 4, 14, 1, 'anio'),
+    (56, 4, 14, 2, 'anio'),
+    (57, 4, 15, 1, 'anio'),
+    (58, 4, 15, 2, 'anio'),
+    (59, 1, 3, 2, 'fk_pais'),
+    (60, 1, 4, 2, 'fk_pais'),
+    (61, 1, 5, 2, 'fk_pais'),
+    (62, 1, 6, 2, 'fk_pais'),
+    (63, 1, 7, 2, 'fk_pais'),
+    (64, 2, 8, 2, 'fk_pais'),
+    (65, 2, 9, 2, 'fk_pais'),
+    (66, 2, 10, 2, 'fk_pais'),
+    (67, 2, 11, 2, 'fk_pais'),
+    (68, 2, 12, 2, 'fk_pais'),
+    (69, 3, 13, 1, 'fk_pais'),
+    (70, 3, 13, 2, 'fk_pais'),
+    (71, 4, 14, 1, 'fk_pais'),
+    (72, 4, 14, 2, 'fk_pais'),
+    (73, 4, 15, 1, 'fk_pais'),
+    (74, 1, 1, 2, 'fk_idioma'),
+    (75, 1, 2, 2, 'fk_idioma'),
+    (76, 1, 3, 2, 'fk_idioma'),
+    (77, 1, 4, 2, 'fk_idioma'),
+    (78, 1, 5, 2, 'fk_idioma'),
+    (79, 1, 6, 2, 'fk_idioma'),
+    (80, 1, 7, 2, 'fk_idioma'),
+    (81, 2, 8, 2, 'fk_idioma'),
+    (82, 2, 9, 2, 'fk_idioma'),
+    (83, 2, 10, 2, 'fk_idioma'),
+    (84, 2, 11, 2, 'fk_idioma'),
+    (85, 2, 12, 2, 'fk_idioma'),
+    (86, 3, 13, 1, 'fk_idioma'),
+    (87, 3, 13, 2, 'fk_idioma'),
+    (88, 4, 14, 1, 'fk_idioma'),
+    (89, 4, 14, 2, 'fk_idioma'),
+    (90, 4, 15, 1, 'fk_idioma'),
+    (91, 4, 15, 2, 'fk_idioma'),
+    (92, 4, 16, 1, 'fk_idioma'),
+    (93, 4, 16, 2, 'fk_idioma'),
+    (94, 1, 1, 2, 'fk_subtitulo'),
+    (95, 1, 2, 2, 'fk_subtitulo'),
+    (96, 1, 3, 2, 'fk_subtitulo'),
+    (97, 1, 4, 2, 'fk_subtitulo'),
+    (98, 1, 5, 2, 'fk_subtitulo'),
+    (99, 1, 6, 2, 'fk_subtitulo'),
+    (100, 1, 7, 2, 'fk_subtitulo'),
+    (101, 2, 8, 2, 'fk_subtitulo'),
+    (102, 2, 9, 2, 'fk_subtitulo'),
+    (103, 2, 10, 2, 'fk_subtitulo'),
+    (104, 2, 11, 2, 'fk_subtitulo'),
+    (105, 2, 12, 2, 'fk_subtitulo'),
+    (106, 2, 10, 2, 'estudio'),
+    (107, 1, 2, 2, 'numero_temporada'),
+    (108, 1, 4, 2, 'numero_temporada'),
+    (109, 1, 6, 2, 'numero_temporada'),
+    (110, 2, 11, 2, 'numero_temporada'),
+    (111, 2, 12, 2, 'numero_temporada'),
+    (112, 1, 2, 2, 'cantidad'),
+    (113, 1, 4, 2, 'cantidad'),
+    (114, 1, 6, 2, 'cantidad'),
+    (115, 1, 7, 2, 'cantidad'),
+    (116, 2, 8, 2, 'cantidad'),
+    (117, 2, 9, 2, 'cantidad'),
+    (118, 2, 11, 2, 'cantidad'),
+    (119, 2, 12, 2, 'cantidad'),
+    (120, 3, 13, 1, 'cantidad'),
+    (121, 3, 13, 2, 'cantidad'),
+    (122, 4, 14, 1, 'cantidad'),
+    (123, 4, 14, 2, 'cantidad'),
+    (124, 4, 15, 1, 'cantidad'),
+    (125, 1, 2, 2, 'cantidad_total'),
+    (126, 1, 4, 2, 'cantidad_total'),
+    (127, 1, 6, 2, 'cantidad_total'),
+    (128, 1, 7, 2, 'cantidad_total'),
+    (129, 2, 8, 2, 'cantidad_total'),
+    (130, 2, 9, 2, 'cantidad_total'),
+    (131, 2, 11, 2, 'cantidad_total'),
+    (132, 2, 12, 2, 'cantidad_total'),
+    (133, 3, 13, 1, 'cantidad_total'),
+    (134, 3, 13, 2, 'cantidad_total'),
+    (135, 4, 14, 1, 'cantidad_total'),
+    (136, 4, 14, 2, 'cantidad_total'),
+    (137, 4, 15, 1, 'cantidad_total');
+
+
+-- PERFILES_USUARIO
+INSERT INTO perfiles_de_usuario (id_perfil, perfil, descripcion)
+    VALUES
+    (1,'Administrador','Acceso total a todo la aplicación, incluida la configuración para crear y editar datos maestros'),
+    (2,'Usuario','Acceso al catálogo (obras y titulos) en modo lectura, guardar favoritos y solicitar el prestamo de un título'),
+    (3,'Invitado','El resto de usuarios que acceden. No necesitan logarse para acceder al catalogo en modo sólo lectura');
+    
+
+-- USUARIOS
+INSERT INTO usuarios (id_usuario, fk_perfil, usuario, password, email) 
+    VALUES 
+    (1, 1, 'admin', 'admin', 'cristina.jimenezpalma@gmail.com'),
+    (2, 2, 'usuario', 'usuario', 'usuario@usuario.usuario'),
+    (3, 3, 'invitado', 'invitado', 'invitado@invitado.invitado');
+    

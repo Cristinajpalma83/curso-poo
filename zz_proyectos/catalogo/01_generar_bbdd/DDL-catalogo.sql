@@ -13,6 +13,7 @@ create table fuentes (
     url varchar(100) not null,
     info bit,
     descarga bit,
+    intercambio bit,
     descripcion varchar(255) not null,
     primary key(id_fuente),
     unique key(fuente),
@@ -44,15 +45,15 @@ create table tipos_formato (
 
 
 -- SUBTIPOS_FORMATO
-DROP TABLE IF EXISTS subtipos_formato;
+DROP TABLE IF EXISTS formatos;
 
-create table subtipos_formato (
+create table formatos (
     fk_tipo_formato int not null,
-	id_subtipo_formato int not null auto_increment,
-    subtipo_formato varchar(50) not null,
+	id_formato int not null auto_increment,
+    formato varchar(50) not null,
     descripcion VARCHAR(500) not null,    
-    primary key (id_subtipo_formato),
-    unique key (subtipo_formato),
+    primary key (id_formato),
+    unique key (formato),
     foreign key (fk_tipo_formato) references tipos_formato (id_tipo_formato)
 );
 
@@ -225,18 +226,23 @@ CREATE TABLE demografias (
 
 -- OBRAS 
 -- Ej: Los juegos del Hambre, Harry Potter, ...
-DROP TABLE IF EXISTS obras;
+DROP TABLE IF EXISTS sagas;
 
-CREATE TABLE obras (
-    id_obra int not null auto_increment,
-    titulo_obra varchar(100) not null,
-    titulo_alternativo varchar(100),
-    autor_director varchar(50) not null,
-    fk_subgenero_principal int not null,
-    fk_demografia int not null,
-    primary key (id_obra),
-    unique key (titulo_obra),
+CREATE TABLE sagas (
+    id_saga int not null auto_increment,
+    titulo_saga varchar(100) not null,
+    titulo_alternativo varchar(100),    
+    fk_categoria_genero int,
+    fk_genero int,
+    fk_subgenero_principal int,
+    fk_categoria_demografia int,
+    fk_demografia int,
+    primary key (id_saga),
+    unique key (titulo_saga),
+    foreign key (fk_categoria_genero) references categorias_genero (id_categoria_genero),
+    foreign key (fk_genero) references generos (id_genero),
     foreign key (fk_subgenero_principal) references subgeneros (id_subgenero),
+    foreign key (fk_categoria_demografia) references categorias_demografia (id_categoria_demografia),
     foreign key (fk_demografia) references demografias (id_demografia)
 );
 
@@ -245,41 +251,47 @@ CREATE TABLE obras (
 DROP TABLE IF EXISTS titulos;
 
 CREATE TABLE titulos (
-    fk_obra int not null default 0,
-    numero_obra tinyint,
+    fk_saga int not null default 0,
+    numero_saga tinyint,
     id_titulo int not null auto_increment,
     titulo varchar(100) not null,
-    numero_temporada tinyint, 
-    cantidad tinyint not null,      -- Si son tomos, capitulos de una temporada de una serie
-    cantidad_total tinyint,
+    leido_visto bit not null default 0,
+    img_path VARCHAR(255),
     fk_relacion int,            -- para relacionar títulos entre sí. Por ejemplo, las precuelas, secuelas,.. y las distintas adaptaciones de un título (Ej: Solo Leveling tengo el Manhwa en físico y digital, 2 temporadas de anime y parece que la continuación (secuela) será una pelicula
     relacionado_con int,        -- id_titulo con el que está relacionado (del que queremos que "cuelgue")
-    fk_tipo_soporte int not null,
+    fk_ubicacion int not null,
+    tag_path varchar(50),            -- para ubicar en un path de un HD o por "etiqueta física" en una estantería
+    fk_estado int not null default 1,
+    en_poder_de varchar(50) not null default '(yo)', -- aplica a los formatos físicos
     fk_tipo_formato int not null,
-    fk_subtipo_formato int not null,
+    fk_formato int not null,
+    fk_tipo_soporte int not null,
+    fk_categoria_demografia int,
+    fk_demografia int,
+    sinopsis text not null,
+    notas VARCHAR(500),
+    fk_fuente_principal int not null,
+    -- series, tomos manga
+    numero_temporada tinyint, 
+    cantidad tinyint not null,     
+    cantidad_total tinyint,     
+    -- aplica al audiovisual (peliculas, series,...), que puede estar en VOSE en muchos casos como en el anime
     estudio varchar(50),        -- aplica a peliculas como las del estudio Ghibli
     anio year,
     fk_pais int not null,
     fk_idioma int not null,
-    fk_subtitulo int,           -- aplica al audiovisual (peliculas, series,...), que puede estar en VOSE en muchos casos como en el anime        
-    fk_ubicacion int not null,
-    tag_path varchar(50),            -- para ubicar en un path de un HD o por "etiqueta física" en una estantería
-    fk_estado int not null default 1,
-    en_poder_de varchar(50) not null default '(yo)',
+    fk_subtitulo int,                   
+    -- aplica a libros manga, manhwas, comic físicos
+    autor varchar(50) not null,
     fk_tipo_encuadernacion int, -- aplica a libros, mangas, comics en formato físico
-    fk_editorial int,           -- aplica a libros, mangas, comics en formato físico
-    sinopsis text not null,
-    notas VARCHAR(500),
-    fk_fuente_principal int not null,
-    leido_visto bit not null default 0,
-    img_path VARCHAR(255),
+    fk_editorial int,           -- aplica a libros, mangas, comics en formato físico 
     primary key (id_titulo),
-    unique key (titulo, numero_temporada, fk_tipo_soporte, fk_subtipo_formato, fk_relacion),
-    foreign key (fk_obra) references obras (id_obra),
+    unique key (titulo, fk_tipo_soporte, fk_formato, fk_relacion, fk_ubicacion),
+    foreign key (fk_saga) references sagas (id_saga),
     foreign key (fk_relacion) references relaciones (id_relacion),
     foreign key (fk_tipo_soporte) references tipos_soporte (id_tipo_soporte),
     foreign key (fk_tipo_formato) references tipos_formato (id_tipo_formato),
-    foreign key (fk_subtipo_formato) references subtipos_formato (id_subtipo_formato),
+    foreign key (fk_formato) references formatos (id_formato),
     foreign key (fk_pais) references paises (id_pais),
     foreign key (fk_idioma) references idiomas (id_idioma),
     foreign key (fk_subtitulo) references subtitulos (id_subtitulo),
@@ -287,22 +299,10 @@ CREATE TABLE titulos (
     foreign key (fk_estado) references estados (id_estado),
     foreign key (fk_tipo_encuadernacion) references tipos_encuadernacion (id_tipo_encuadernacion),
     foreign key (fk_editorial) references editoriales (id_editorial),
-    foreign key (fk_fuente_principal) references fuentes (id_fuente)
-);
-
--- 1. Añadir las columnas fk_categoria_demografia y fk_demografia
-ALTER TABLE titulos
-ADD COLUMN fk_categoria_demografia INT NULL,
-ADD COLUMN fk_demografia INT NULL;
-
--- 2. Crear las claves foráneas hacia categorias_demografia y demografias
-ALTER TABLE titulos
-ADD CONSTRAINT fk_titulos_categoria_demografia
+    foreign key (fk_fuente_principal) references fuentes (id_fuente),
     FOREIGN KEY (fk_categoria_demografia) REFERENCES categorias_demografia(id_categoria_demografia),
-ADD CONSTRAINT fk_titulos_demografia
-    FOREIGN KEY (fk_demografia) REFERENCES demografias(id_demografia);
-
-
+    FOREIGN KEY (fk_demografia) REFERENCES demografias(id_demografia)
+);
 
 
 -- GENEROS_POR_TITULOS
@@ -322,6 +322,21 @@ CREATE TABLE generos_por_titulos(
 );
 
 
+-- CAMPOS_ADICIONALES_TITULO
+DROP TABLE IF EXISTS config_campos_adicionales_titulo;
+
+CREATE TABLE config_campos_adicionales_titulo (
+    id_config_campos_adicionales_titulo int not null auto_increment,
+    fk_tipo_formato int not null,
+    fk_formato int not null,
+    fk_tipo_soporte int not null,
+    campo varchar(25),
+    primary key (id_config_campos_adicionales_titulo),
+    unique (fk_tipo_formato, fk_formato, fk_tipo_soporte, campo),
+    foreign key (fk_tipo_formato) references tipos_formato (id_tipo_formato),
+    foreign key (fk_formato) references formatos (id_formato),
+    foreign key (fk_tipo_soporte) references tipos_soporte (id_tipo_soporte)
+);
     
 
 -- TIPOS_LOG (para asociar un cambio a un campo o a un conjunto de campos)
@@ -347,5 +362,42 @@ CREATE TABLE historico (
     valor_despues varchar(50),
     primary key (id_historico),
     foreign key (fk_tipo_log) references tipos_log (id_tipo_log),
+    foreign key (fk_titulo) references titulos (id_titulo)
+);
+
+
+-- PERFILES_USUARIO
+DROP TABLE IF EXISTS perfiles_de_usuario;
+
+CREATE TABLE perfiles_de_usuario (
+    id_perfil int not null auto_increment,
+    perfil varchar(50) not null,
+    descripcion varchar(255) not null,
+    primary key (id_perfil),
+    unique key (perfil)
+);
+
+-- USUARIOS
+DROP TABLE IF EXISTS usuarios;
+
+CREATE TABLE usuarios (
+    id_usuario int not null auto_increment,
+    fk_perfil int not null,
+    usuario varchar(50) not null,
+    password varchar(25) not null,
+    email varchar(50) not null,
+    primary key (id_usuario),
+    unique key (email),
+    foreign key (fk_perfil) references perfiles_de_usuario (id_perfil)
+);
+
+-- FAVORITOS
+DROP TABLE IF EXISTS favoritos_usuario;
+
+CREATE TABLE favoritos_usuario (
+    fk_usuario int not null,
+    fk_titulo int not null,
+    primary key (fk_usuario, fk_titulo),
+    foreign key (fk_usuario) references usuarios (id_usuario),
     foreign key (fk_titulo) references titulos (id_titulo)
 );
