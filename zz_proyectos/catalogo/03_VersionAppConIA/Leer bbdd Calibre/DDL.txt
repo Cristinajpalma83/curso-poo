@@ -1,0 +1,26 @@
+CREATE TABLE staging_carga_titulos_calibre (
+    id_staging INT AUTO_INCREMENT PRIMARY KEY,    
+    -- Datos extraídos de Calibre o del escaneo de carpetas
+    nombre_titulo VARCHAR(255) NOT NULL,
+    anio SMALLINT NULL,
+    autor VARCHAR(150) NULL,
+    nombre_saga VARCHAR(150) NULL,
+    numero_saga DECIMAL(5,2) NULL, -- Soporta tomos/libros intermedios como 1.5
+    sinopsis_limpia TEXT NULL,
+    generos_etiquetas TEXT NULL,
+    editorial VARCHAR(100) NULL,
+    idioma VARCHAR(50) NULL,    
+    -- Rutas y metadatos de soporte
+    path_portada VARCHAR(500) NULL,
+    ruta_archivo VARCHAR(500) NOT NULL, -- Ruta completa del archivo o carpeta
+    ubicacion_origen VARCHAR(50) NOT NULL, -- Ej: 'Pen - Novela Ligera', 'HD Anime 1'
+    formato_origen VARCHAR(50) NOT NULL, -- Ej: 'NOVELA LIGERA', 'ANIME (SERIE)'    
+    -- Control de procesamiento hacia las tablas finales (sagas / titulos)
+    procesado BIT(1) NOT NULL DEFAULT 0,
+    error_procesamiento VARCHAR(500) NULL,    
+    -- Campos de auditoría
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_ult_modif DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,    
+    -- Índice único para evitar duplicados al re-escanear discos/bibliotecas
+    UNIQUE KEY uk_ruta_archivo (ruta_archivo)
+);

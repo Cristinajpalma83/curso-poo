@@ -1,0 +1,89 @@
+-- Llamada desde java: conn.prepareCall("{call sp_upsert_carga_titulos(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}")
+-- y ejecutarlo en lotes (addBatch() / executeBatch()) para que la carga sea muy rápida.
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE sp_upsert_carga_titulos_calibre(
+    IN p_nombre_titulo VARCHAR(255),
+    IN p_anio SMALLINT,
+    IN p_autor VARCHAR(150),
+    IN p_nombre_saga VARCHAR(150),
+    IN p_numero_saga DECIMAL(5,2),
+    IN p_sinopsis_limpia TEXT,
+    IN p_generos_etiquetas TEXT,
+    IN p_editorial VARCHAR(100),
+    IN p_idioma VARCHAR(50),
+    IN p_path_portada VARCHAR(500),
+    IN p_ruta_archivo VARCHAR(500),
+    IN p_ubicacion_origen VARCHAR(50),
+    IN p_formato_origen VARCHAR(50)
+)
+BEGIN
+    INSERT INTO staging_carga_titulos (
+        nombre_titulo,
+        anio,
+        autor,
+        nombre_saga,
+        numero_saga,
+        sinopsis_limpia,
+        generos_etiquetas,
+        editorial,
+        idioma,
+        path_portada,
+        ruta_archivo,
+        ubicacion_origen,
+        formato_origen,
+        procesado
+    )
+    VALUES (
+        p_nombre_titulo,
+        p_anio,
+        p_autor,
+        p_nombre_saga,
+        p_numero_saga,
+        p_sinopsis_limpia,
+        p_generos_etiquetas,
+        p_editorial,
+        p_idioma,
+        p_path_portada,
+        p_ruta_archivo,
+        p_ubicacion_origen,
+        p_formato_origen,
+        0
+    )
+    ON DUPLICATE KEY UPDATE
+        -- Solo actualiza y marca como pendiente de procesar si cambió algún dato relevante
+        procesado = IF(
+            nombre_titulo <=> VALUES(nombre_titulo) AND
+            anio <=> VALUES(anio) AND
+            autor <=> VALUES(autor) AND
+            nombre_saga <=> VALUES(nombre_saga) AND
+            numero_saga <=> VALUES(numero_saga) AND
+            sinopsis_limpia <=> VALUES(sinopsis_limpia) AND
+            generos_etiquetas <=> VALUES(generos_etiquetas) AND
+            editorial <=> VALUES(editorial) AND
+            idioma <=> VALUES(idioma) AND
+            path_portada <=> VALUES(path_portada) AND
+            ubicacion_origen <=> VALUES(ubicacion_origen) AND
+            formato_origen <=> VALUES(formato_origen),
+            procesado,
+            0
+        ),
+        nombre_titulo = VALUES(nombre_titulo),
+        anio = VALUES(anio),
+        autor = VALUES(autor),
+        nombre_saga = VALUES(nombre_saga),
+        numero_saga = VALUES(numero_saga),
+        sinopsis_limpia = VALUES(sinopsis_limpia),
+        generos_etiquetas = VALUES(generos_etiquetas),
+        editorial = VALUES(editorial),
+        idioma = VALUES(idioma),
+        path_portada = VALUES(path_portada),
+        ubicacion_origen = VALUES(ubicacion_origen),
+        formato_origen = VALUES(formato_origen),
+        error_procesamiento = NULL;
+END //
+
+DELIMITER ;

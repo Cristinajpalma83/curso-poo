@@ -21,3 +21,25 @@ PS C:\Users\crist\Desktop\mis_proyectos\git\catalogo-biblioteca\biblioteca-app
 
 > docker logs --tail 250 app_catalogo | Select-String -Pattern "SQLSyntaxErrorException|InvalidDataAccessResourceUsageException|Exception:"
 
+
+
+docker compose up -d --build carga_ebooks_calibre
+
+
+
+--------------------------------
+Comprobar qué bases de datos existen dentro de bd_catalogo
+> docker exec -it bd_catalogo mysql -uroot -proot -e "SHOW DATABASES;"
+
+
+Reconstruir sin caché y recrear el contenedor
+docker compose build --no-cache carga_ebooks_calibre && docker compose up -d --force-recreate carga_ebooks_calibre
+
+
+Comprobar qué base de datos está usando realmente el contenedor
+docker exec carga_ebooks_calibre env | findstr SPRING_DATASOURCE
+
+
+
+
+

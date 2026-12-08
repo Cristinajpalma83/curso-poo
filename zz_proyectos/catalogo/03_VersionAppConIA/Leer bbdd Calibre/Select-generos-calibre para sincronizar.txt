@@ -1,0 +1,1 @@
+SELECT * FROM mapeo_etiquetas_calibre WHERE fk_subgenero IS NULL AND ignorar = 0 ORDER BY etiqueta_calibre;

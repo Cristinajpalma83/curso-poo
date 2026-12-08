@@ -1,0 +1,64 @@
+@set ruta_biblioteca = E:\Calibre Portable\Biblioteca_Kindle_2\
+
+WITH RECURSIVE limpiar_html(book_id, texto) AS (
+    SELECT 
+        book,
+        REPLACE(
+            REPLACE(
+                REPLACE(
+                    REPLACE(text, '</p>', CHAR(10) || CHAR(10)),
+                '<br>', CHAR(10)),
+            '<br/>', CHAR(10)),
+        '<br />', CHAR(10))
+    FROM comments    
+    UNION ALL    
+    SELECT 
+        book_id,
+        SUBSTR(texto, 1, INSTR(texto, '<') - 1) || 
+        SUBSTR(texto, INSTR(texto, '>') + 1)
+    FROM limpiar_html
+    WHERE INSTR(texto, '<') > 0 
+      AND INSTR(texto, '>') > INSTR(texto, '<')
+),
+sinopsis_final AS (
+    SELECT 
+        book_id, 
+        TRIM(texto) AS texto_limpio
+    FROM limpiar_html
+    WHERE INSTR(texto, '<') = 0 OR INSTR(texto, '>') = 0
+)
+SELECT 
+    b.title AS nombre_titulo, 
+    CASE 
+        WHEN b.pubdate IS NULL OR SUBSTR(b.pubdate, 1, 4) = '0101' THEN NULL
+        ELSE CAST(SUBSTR(b.pubdate, 1, 4) AS INTEGER)
+    END AS anio,
+    GROUP_CONCAT(DISTINCT a.name) AS autor,     
+    s.name AS nombre_saga, 
+    CASE 
+        WHEN s.name IS NULL THEN NULL 
+        ELSE b.series_index 
+    END AS numero_saga,
+    sf.texto_limpio AS sinopsis_limpia,
+    GROUP_CONCAT(DISTINCT t.name) AS generos_etiquetas,
+    p.name AS editorial,
+    l.lang_code AS idioma,
+    CASE 
+        WHEN b.has_cover = 1 THEN 
+            '${ruta_biblioteca}' || REPLACE(b.path, '/', '\') || '\cover.jpg'
+        ELSE NULL 
+    END AS path_portada,
+    '${ruta_biblioteca}' || REPLACE(b.path, '/', '\') AS path_carpeta
+FROM books b
+LEFT JOIN books_authors_link bal ON bal.book = b.id 
+LEFT JOIN authors a ON a.id = bal.author
+LEFT JOIN books_series_link bsl ON bsl.book = b.id 
+LEFT JOIN series s ON s.id = bsl.series
+LEFT JOIN sinopsis_final sf ON sf.book_id = b.id
+LEFT JOIN books_tags_link btl ON b.id = btl.book
+LEFT JOIN tags t ON btl.tag = t.id
+LEFT JOIN books_publishers_link bpl ON bpl.book = b.id
+LEFT JOIN publishers p ON p.id = bpl.publisher
+LEFT JOIN books_languages_link bll ON bll.book = b.id
+LEFT JOIN languages l ON l.id = bll.lang_code
+GROUP BY b.id;

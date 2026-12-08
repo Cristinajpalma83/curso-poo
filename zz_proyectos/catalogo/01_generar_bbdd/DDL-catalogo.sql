@@ -401,3 +401,17 @@ CREATE TABLE favoritos_usuario (
     foreign key (fk_usuario) references usuarios (id_usuario),
     foreign key (fk_titulo) references titulos (id_titulo)
 );
+
+
+-- CAMBIOS AÑADIDOS
+
+ALTER TABLE titulos 
+MODIFY COLUMN anio SMALLINT NULL;
+
+ALTER TABLE titulos 
+MODIFY COLUMN fk_pais INT NULL;
+
+ALTER TABLE titulos 
+MODIFY COLUMN numero_saga SMALLINT NULL;
+
+ALTER TABLE titulos MODIFY COLUMN tag_path VARCHAR(255) NULL;
