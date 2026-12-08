@@ -1,78 +1,76 @@
 HD_Anime_1/  (fk_ubicacion = 8, fk_tipo_soporte = 2)
-├── Nombre de la Saga/                 <-- Crea/busca en tabla sagas (fk_saga > 0)
-│   ├── ANIME (SERIE)/                 <-- fk_tipo_formato = 2, fk_formato = 8
-│   │   ├── Temporada 01/              <-- titulos.numero_temporada = 1
-│   │   │   ├── cover.jpg              <-- titulos.img_path
+├── Nombre de la Saga [Shonen] [Accion, Aventura, Fantasia]/  <-- Crea/busca en 'sagas' (fk_saga > 0) + Asigna demografía y géneros por defecto a sus hijos
+│   ├── ANIME (SERIE)/                                       <-- fk_tipo_formato = 2, fk_formato = 8
+│   │   ├── Temporada 01/                                    <-- titulos.numero_temporada = 1 (Hereda géneros de la saga)
+│   │   │   ├── cover.jpg                                    <-- titulos.img_path
 │   │   │   ├── S01E01.mkv
 │   │   │   └── S01E02.mkv
 │   │   └── Temporada 02/
-│   ├── ANIME (PELICULA)/              <-- fk_tipo_formato = 2, fk_formato = 10
-│   │   └── Titulo Pelicula (2023)/    <-- titulos.titulo, titulos.anio
+│   ├── ANIME (PELICULA)/                                    <-- fk_tipo_formato = 2, fk_formato = 10
+│   │   └── Titulo Pelicula (2023) [Drama]/                  <-- (Opcional) Si tiene etiquetas propias, suma/sobrescribe las de la saga
 │   │       ├── cover.jpg
 │   │       └── Titulo Pelicula (2023).mkv
-│   ├── OVA/                           <-- fk_tipo_formato = 2, fk_formato = 9
+│   ├── OVA/                                                 <-- fk_tipo_formato = 2, fk_formato = 9
 │   │   └── Titulo OVA (2021)/
 │   │       ├── cover.jpg
 │   │       └── Titulo OVA (2021).mkv
-│   └── MANGA/                         <-- fk_tipo_formato = 4, fk_formato = 14
-│       ├── cover.jpg                  <-- Portada general (o una carpeta por tomo)
-│       ├── Nombre Saga - Tomo 01.cbr  <-- titulos.numero_saga = 1
-│       └── Nombre Saga - Tomo 02.cbr  <-- titulos.numero_saga = 2
+│   └── MANGA/                                               <-- fk_tipo_formato = 4, fk_formato = 14
+│       ├── cover.jpg
+│       ├── Nombre Saga - Tomo 01.cbr                        <-- titulos.numero_saga = 1
+│       └── Nombre Saga - Tomo 02.cbr                        <-- titulos.numero_saga = 2
 │
-└── _Sin_Saga/                         <-- Asigna fk_saga = 0
+└── _Sin_Saga/                                               <-- Asigna fk_saga = 0
     ├── ANIME (SERIE)/
-    │   └── Titulo Anime (2024)/
+    │   └── Titulo Anime (2024) [Seinen] [Ciencia Ficcion, Thriller]/ <-- Al no tener saga, las etiquetas van en la carpeta del título
     │       ├── cover.jpg
     │       └── E01.mkv
     └── ANIME (PELICULA)/
-        └── Titulo Pelicula (2022)/
+        └── Titulo Pelicula (2022) [Josei] [Romance, Slice of Life]/
             ├── cover.jpg
             └── Titulo Pelicula (2022).mkv
 
 HD_Peliculas/  (fk_ubicacion = 11, fk_tipo_soporte = 2, fk_tipo_formato = 1)
-└── PELICULA/                          <-- fk_formato = 3
-    ├── Nombre de la Saga/             <-- fk_saga > 0
-    │   ├── 01 - Titulo Peli 1 (2020)/ <-- titulos.numero_saga = 1, anio = 2020
+└── PELICULA/                                                <-- fk_formato = 3
+    ├── Nombre de la Saga [Accion, Ciencia Ficcion]/         <-- En cine occidental no hay demografía, el script detecta solo 1 bloque de corchetes = Géneros
+    │   ├── 01 - Titulo Peli 1 (2020)/                       <-- titulos.numero_saga = 1, anio = 2020
     │   │   ├── cover.jpg
     │   │   └── Titulo Peli 1 (2020).mkv
-    │   └── 02 - Titulo Peli 2 (2022)/
-    └── _Sin_Saga/                     <-- fk_saga = 0
-        └── Titulo Pelicula (2024)/
+    │   └── 02 - Titulo Peli 2 (2022) [Aventura]/
+    └── _Sin_Saga/                                           <-- fk_saga = 0
+        └── Titulo Pelicula (2024) [Terror, Misterio]/
             ├── cover.jpg
             └── Titulo Pelicula (2024).mkv
 
 HD_Series/  (fk_ubicacion = 10, fk_tipo_soporte = 2, fk_tipo_formato = 1)
-├── SERIES/                            <-- fk_formato = 4
-│   └── Nombre de la Serie/            <-- sagas.titulo_saga (o _Sin_Saga si es miniserie única)
-│       ├── Temporada 01/              <-- numero_temporada = 1
+├── SERIES/                                                  <-- fk_formato = 4
+│   └── Nombre de la Serie [Drama, Crimen]/                  <-- sagas.titulo_saga + géneros
+│       ├── Temporada 01/                                    <-- numero_temporada = 1
 │       │   ├── cover.jpg
 │       │   └── S01E01.mkv
-│       └── PELICULA/                  <-- Si tiene película derivada (fk_formato = 3)
+│       └── PELICULA/                                        <-- fk_formato = 3
 │           └── Titulo Pelicula (2023)/
 │               ├── cover.jpg
 │               └── Titulo Pelicula (2023).mkv
-└── K-DRAMA/                           <-- fk_formato = 7 (o DORAMA = 6, LIVEACTION = 5)
+└── K-DRAMA/                                                 <-- fk_formato = 7
     └── _Sin_Saga/
-        └── Titulo K-Drama (2023)/
+        └── Titulo K-Drama (2023) [Romance, Comedia]/
             ├── cover.jpg
             └── E01.mkv
 
 HD_Biblioteca/  (fk_ubicacion = 16, fk_tipo_soporte = 2)
-├── AUDIOLIBRO/                        <-- fk_tipo_formato = 6, fk_formato = 20
-│   └── Nombre del Autor/              <-- titulos.autor
-│       ├── Nombre de la Saga/         <-- fk_saga > 0
-│       │   └── 01 - Titulo Libro (2021)/ <-- numero_saga = 1
+├── AUDIOLIBRO/                                              <-- fk_tipo_formato = 6, fk_formato = 20
+│   └── Nombre del Autor/                                    <-- titulos.autor
+│       ├── Nombre de la Saga [Fantasia Epica]/              <-- fk_saga > 0 + géneros
+│       │   └── 01 - Titulo Libro (2021)/                    <-- numero_saga = 1
 │       │       ├── cover.jpg
 │       │       └── Audiolibro.m4b
-│       └── _Sin_Saga/                 <-- fk_saga = 0
-│           └── Titulo Libro (2023)/
+│       └── _Sin_Saga/                                       <-- fk_saga = 0
+│           └── Titulo Libro (2023) [Biografia, Historia]/
 │               ├── cover.jpg
 │               └── 01 - Capitulo 1.mp3
-└── EBOOK/                             <-- fk_tipo_formato = 5, fk_formato = 19 (o COMIC = 13)
+└── EBOOK/                                                   <-- fk_tipo_formato = 5, fk_formato = 19
     └── Nombre del Autor/
         └── _Sin_Saga/
-            └── Titulo Ebook (2022)/
+            └── Titulo Ebook (2022) [Ensayo, Tecnologia]/
                 ├── cover.jpg
                 └── Titulo Ebook.epub
-
-
