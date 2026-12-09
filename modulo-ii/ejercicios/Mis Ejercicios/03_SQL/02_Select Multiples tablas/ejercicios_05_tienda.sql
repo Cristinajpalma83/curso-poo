@@ -106,25 +106,79 @@ select sum(precio)
 from productos join fabricantes on fk_fabricante = id_fabricante
 where fabricante = 'Asus';
 -- Muestra el precio máximo, precio mínimo, precio medio y el número total de productos que tiene el fabricante Crucial.
-select max(precio) precio_maximo, min(precio) precio_minimo, avg(precio) precio_medio, count(producto)
+select fabricante, max(precio) precio_maximo, min(precio) precio_minimo, avg(precio) precio_medio, count(producto)
 from productos join fabricantes on fk_fabricante = id_fabricante
 where fabricante='Crucial';
 -- Muestra el número total de productos que tiene cada uno de los fabricantes. 
+select count(id_producto), fabricante
+from productos p
+join fabricantes f on p.fk_fabricante = f.id_fabricante
+group by fabricante;
 -- El listado también debe incluir los fabricantes que no tienen ningún producto. 
+select count(id_producto), fabricante
+from productos p
+right join fabricantes f on p.fk_fabricante = f.id_fabricante
+group by fabricante;
 -- El resultado mostrará dos columnas, una con el nombre del fabricante y otra con el número de productos que tiene. 
+select fabricante, count(producto) numero_productos
+from productos p
+join fabricantes f on f.id_fabricante = p.fk_fabricante
+group by fabricante; 
 -- Ordene el resultado descendentemente por el número de productos.
-
-
+select fabricante, count(producto) numero_productos
+from productos p
+join fabricantes f on f.id_fabricante = p.fk_fabricante
+group by fabricante
+order by numero_productos DESC; 
 -- Muestra el precio máximo, precio mínimo y precio medio de los productos de cada uno de los fabricantes. 
 -- El resultado mostrará el nombre del fabricante junto con los datos que se solicitan.
-
--- Muestra el precio máximo, precio mínimo, precio medio y el número total de productos de los fabricantes que tienen un precio medio superior a 200€. No es necesario mostrar el nombre del fabricante, con el código del fabricante es suficiente.
--- Muestra el nombre de cada fabricante, junto con el precio máximo, precio mínimo, precio medio y el número total de productos de los fabricantes que tienen un precio medio superior a 200€. Es necesario mostrar el nombre del fabricante.
+Select max(precio) precio_maximo, min(precio) precio_minimo, avg(precio) precio_medio, fabricante
+from productos p
+join fabricantes f on p.fk_fabricante = f.id_fabricante
+group by fabricante;
+-- Muestra el precio máximo, precio mínimo, precio medio y el número total de productos de los fabricantes que tienen un precio medio superior a 200€. 
+-- No es necesario mostrar el nombre del fabricante, con el código del fabricante es suficiente.
+Select id_fabricante, max(precio) precio_maximo, min(precio) precio_minimo, avg(precio) precio_medio, count(id_producto) numero_total
+from productos p
+join fabricantes f on p.fk_fabricante = f.id_fabricante
+group by id_fabricante
+having precio_medio > 200;
+-- Muestra el nombre de cada fabricante, junto con el precio máximo, precio mínimo, precio medio 
+-- y el número total de productos de los fabricantes que tienen un precio medio superior a 200€. 
+-- Es necesario mostrar el nombre del fabricante.
+Select fabricante, max(precio) precio_maximo, min(precio) precio_minimo, avg(precio) precio_medio, count(id_producto) numero_total
+from productos p
+join fabricantes f on p.fk_fabricante = f.id_fabricante
+group by fabricante
+having precio_medio > 200;
 -- Calcula el número de productos que tienen un precio mayor o igual a 180€.
+Select count(id_producto) numero_productos from productos where precio >= 180;
 -- Calcula el número de productos que tiene cada fabricante con un precio mayor o igual a 180€.
+Select fabricante, count(id_producto) numero_productos
+from productos p
+join fabricantes f on f.id_fabricante = p.fk_fabricante
+where precio >= 180
+group by fabricante; 
 -- Lista el precio medio los productos de cada fabricante, mostrando solamente el código del fabricante.
+Select fk_fabricante, avg(precio) precio_medio from productos
+group by fk_fabricante;
 -- Lista el precio medio los productos de cada fabricante, mostrando solamente el nombre del fabricante.
+Select fabricante, avg(precio) precio_medio from productos
+join fabricantes on id_fabricante = fk_fabricante
+group by fabricante;
 -- Lista los nombres de los fabricantes cuyos productos tienen un precio medio mayor o igual a 150€.
+Select fabricante, avg(precio) precio_medio
+from productos join fabricantes on id_fabricante = fk_fabricante
+group by fabricante
+having precio_medio >= 150;
 -- Devuelve un listado con los nombres de los fabricantes que tienen 2 o más productos.
--- Devuelve un listado con los nombres de los fabricantes y el número de productos que tiene cada uno con un precio superior o igual a 220 €. No es necesario mostrar el nombre de los fabricantes que no tienen productos que cumplan la condición.
-
+Select fabricante, count(id_producto) total_productos
+from productos join fabricantes on id_fabricante = fk_fabricante
+group by fabricante
+having total_productos > 1;
+-- Devuelve un listado con los nombres de los fabricantes y el número de productos que tiene cada uno con un precio superior o igual a 220 €. 
+-- No es necesario mostrar el nombre de los fabricantes que no tienen productos que cumplan la condición.
+Select fabricante, count(id_producto)
+from productos join fabricantes on id_fabricante = fk_fabricante
+where precio >= 220
+group by fabricante;
