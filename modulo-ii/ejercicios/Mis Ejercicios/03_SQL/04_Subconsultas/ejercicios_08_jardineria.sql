@@ -118,6 +118,7 @@ from clientes c
 join empleados e on e.id_empleado = c.fk_empleado_rep_ventas
 where c.id_cliente != ALL ( select distinct fk_cliente from pagos);
 -- 25 Devuelve un listado con la ciudad y el teléfono de las oficinas de España.
+Select ciudad, telefono from oficinas where pais ='España';
 -- 26 La facturación que ha tenido la empresa en toda la historia, indicando la base imponible, el IVA y el total facturado. La base imponible se calcula sumando el coste del producto por el número de unidades vendidas de la tabla detalle_pedido. El IVA es el 21 % de la base imponible, y el total la suma de los dos campos anteriores.
 -- 27 Devuelve un listado con el nombre, apellidos y email de los empleados cuyo jefe tiene un código de jefe igual a 7.
 -- 28 Lista la dirección de las oficinas que tengan clientes en Fuenlabrada.
