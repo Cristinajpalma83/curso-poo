@@ -55,6 +55,10 @@ where id_alumno not in (
 Select alumnos.* from alumnos
 left join notas on fk_alumno = id_alumno
 where fk_alumno is null;
+
+Select * from alumnos a
+where not exists (select * from notas where fk_alumno = a.id_alumno); -- subconsulta correlacionada
+
 -- Cantidad de notas y media de notas de cada alumno
 Select fk_alumno,nombre, apellido1, apellido2, count(nota) cant_notas, avg(nota) nota_media
 from notas
@@ -106,6 +110,15 @@ join (
    join asignaturas asig on asig.id_asignatura = n.fk_asignatura
    group by asig.asignatura) media_asig 
 on media_asig.asignatura = asig.asignatura;
+
+Select n.fk_alumno, al.nombre, al.apellido1, al.apellido2, asig.asignatura, n.nota, -- Subconsulta correlacionada
+(Select avg(nota) nota_media
+   from notas n
+   where n.fk_asignatura = asig.id_asignatura) as media_asignatura
+from notas n
+join asignaturas asig on asig.id_asignatura = n.fk_asignatura
+join alumnos al on al.id_alumno = n.fk_alumno;
+
 -- Alumnos que están cursando asignaturas con los profesores de Málaga (subconsulta en JOIN)
 Select distinct al.id_alumno, al.nombre, al.apellido1, al.apellido2 -- , asig.asignatura, p.nombre, p.apellido1, p.apellido2, p.ciudad
 from alumnos al

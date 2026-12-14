@@ -34,22 +34,89 @@ Select id_pedido, fk_cliente, fecha_esperada, fecha_entrega
 from pedidos
 where fecha_entrega > fecha_esperada;
 -- 8 Devuelve un listado de los productos que nunca han aparecido en un pedido.
+Select id_producto, codigo_internacional_producto, nombre
+from productos
+where id_producto not in (select fk_producto from detalles_pedido);
 -- 9 Calcula el número de clientes que no tiene asignado representante de ventas.
+Select count(*) from clientes where fk_empleado_rep_ventas is null;
 -- 10 Devuelve un listado con el nombre, apellidos y puesto de aquellos empleados que no sean representantes de ventas.
--- 11 Devuelve un listado con todos los clientes que sean de la ciudad de Madrid y cuyo representante de ventas tenga el código de empleado 11 o 30.
+Select nombre, apellido1, apellido2, puesto from empleados
+where id_empleado not in (select distinct fk_empleado_rep_ventas from clientes);
+-- 11 Devuelve un listado con todos los clientes que sean de la ciudad de Madrid 
+-- y cuyo representante de ventas tenga el código de empleado 11 o 30.
+Select id_cliente, nombre_cliente from clientes where ciudad ='Madrid' and fk_empleado_rep_ventas in (11,30);
 -- 12 Devuelve el nombre del puesto, nombre, apellidos y email del jefe de la empresa.
+    -- select distinct puesto, count(id_empleado) from empleados group by puesto;
+Select nombre, apellido1, apellido2, email, puesto from empleados where puesto ='Director General';
 -- 13 Devuelve un listado con los clientes que han realizado algún pedido pero no han realizado ningún pago, utilizando una subconsulta
--- 14 Devuelve un listado con todos los pagos que se realizaron en el año 2008 mediante Paypal. Ordene el resultado de mayor a menor.
--- 15 Devuelve el nombre, apellidos, puesto y teléfono de la oficina de aquellos empleados que no sean representante de ventas de ningún cliente, utilizando una subconsulta
+Select distinct nombre_cliente from clientes
+join pedidos pe on pe.fk_cliente = id_cliente
+where id_cliente not in (select distinct fk_cliente from pagos);
+-- 14 Devuelve un listado con todos los pagos que se realizaron en el año 2008 mediante Paypal. 
+-- Ordene el resultado de mayor a menor.
+Select id_transaccion from pagos where forma_pago = 'Paypal' order by id_transaccion desc;
+-- 15 Devuelve el nombre, apellidos, puesto y teléfono de la oficina de aquellos empleados 
+    -- que no sean representante de ventas de ningún cliente, utilizando una subconsulta
+Select nombre, apellido1, apellido2, puesto, o.telefono
+from empleados e
+join oficinas o on o.id_oficina = e.fk_oficina
+where e.id_empleado not in (select distinct fk_empleado_rep_ventas from clientes);
 -- 16 Muestra el nombre de los clientes que hayan realizado pagos junto con el nombre de sus representantes de ventas.
--- 17 Devuelve el nombre del producto del que se han vendido más unidades. (Tenga en cuenta que tendrá que calcular cuál es el número total de unidades que se han vendido de cada producto a partir de los datos de la tabla detalle_pedido)
+Select c.nombre_cliente, e.nombre nombre_representante_ventas, e.apellido1, e.apellido2
+from clientes c
+join empleados e on e.id_empleado = c.fk_empleado_rep_ventas
+where c.id_cliente = any ( select distinct fk_cliente from pagos);
+-- 17 Devuelve el nombre del producto del que se han vendido más unidades. 
+    -- (Tenga en cuenta que tendrá que calcular cuál es el número total de unidades que se han vendido de cada producto 
+    -- a partir de los datos de la tabla detalle_pedido)
+Select p.nombre, sum(dp.cantidad) total_vendidos
+from productos p
+join detalles_pedido dp on dp.fk_producto = p.id_producto
+group by dp.fk_producto
+having total_vendidos = (
+    Select sum(cantidad)
+    from detalles_pedido
+    group by fk_producto
+    order by sum(cantidad) DESC
+    limit 1 );
+
+Select p.nombre, 
+    (select sum(cantidad) from detalles_pedido where fk_producto = p.id_producto) total_vendidos
+from productos p
+group by p.id_producto
+having total_vendidos = (
+    Select sum(cantidad)
+    from detalles_pedido
+    group by fk_producto
+    order by sum(cantidad) DESC
+    limit 1 );
+
 -- 18 Devuelve un listado que muestre los empleados que no tienen una oficina asociada y los que no tienen un cliente asociado.
+Select e.nombre, e.apellido1, e.apellido2, e.fk_oficina
+from empleados e 
+where fk_oficina != ALL (select id_oficina from oficinas) and
+    id_empleado not in (select distinct fk_empleado_rep_ventas from clientes);
 
 -- 20 ¿Cuántos clientes existen con domicilio en la ciudad de Madrid?
+Select count(id_cliente) numero_clientes
+from clientes
+where ciudad ='Madrid';
 -- 21 Devuelve un listado con el código de oficina y la ciudad donde hay oficinas.
+Select id_oficina, ciudad from oficinas order by ciudad;
 -- 22 Devuelve un listado con los datos de los empleados que no tienen clientes asociados y el nombre de su jefe asociado.
+Select e.*, jefes.* 
+from empleados e 
+join (select id_empleado id_jefe, nombre, apellido1, apellido2 from empleados) jefes on jefes.id_jefe = e.fk_jefe
+where e.id_empleado not in (select distinct fk_empleado_rep_ventas from clientes);
 -- 23 Devuelve el producto que más unidades tiene en stock.
+Select id_producto, nombre, cantidad_en_stock
+from productos
+where cantidad_en_stock = (select max(cantidad_en_stock) from productos);
 -- 24 Muestra el nombre de los clientes que no hayan realizado pagos junto con el nombre de sus representantes de ventas.
+Select c.nombre_cliente, e.nombre nombre_representante_ventas, e.apellido1, e.apellido2
+from clientes c
+join empleados e on e.id_empleado = c.fk_empleado_rep_ventas
+where c.id_cliente != ALL ( select distinct fk_cliente from pagos);
 -- 25 Devuelve un listado con la ciudad y el teléfono de las oficinas de España.
 -- 26 La facturación que ha tenido la empresa en toda la historia, indicando la base imponible, el IVA y el total facturado. La base imponible se calcula sumando el coste del producto por el número de unidades vendidas de la tabla detalle_pedido. El IVA es el 21 % de la base imponible, y el total la suma de los dos campos anteriores.
 -- 27 Devuelve un listado con el nombre, apellidos y email de los empleados cuyo jefe tiene un código de jefe igual a 7.
