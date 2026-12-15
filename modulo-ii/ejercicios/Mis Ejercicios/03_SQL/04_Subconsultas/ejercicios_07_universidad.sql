@@ -78,10 +78,12 @@ join profesores p on asig.fk_profesor = p.id_profesor
 group by p.id_profesor, asig.asignatura;
 -- Mostrar, de la Asignatura “Programacion I”, la nota máxima, mínima y la diferencia entre ambas. 
    -- Devolver también el número de alumnos que la han cursado.
-Select max(nota) nota_max, min(nota) nota_min, avg(nota) nota_media
+Select id_asignatura, asignatura,
+   max(nota) nota_max, min(nota) nota_min, max(nota)-min(nota) diferencia, count(fk_alumno) cant_alumnos
 from notas n 
 join asignaturas asig on asig.id_asignatura = n.fk_asignatura
-where asig.asignatura ='Programacion I';
+where asig.asignatura ='Programacion I'
+group by id_asignatura;
 -- Obtener de Cada profesor las asignaturas que imparte, con los alumnos en cada una de ellas y su nota
 Select p.id_profesor, p.nombre, p.apellido1, p.apellido2, asig.asignatura, 
 al.id_alumno, al.nombre, al.apellido1, al.apellido2, n.nota
@@ -89,7 +91,7 @@ from profesores p
 join asignaturas asig on asig.fk_profesor = p.id_profesor
 join notas n on n.fk_asignatura = asig.id_asignatura
 join alumnos al on al.id_alumno = n.fk_alumno
-where n.nota is not null
+-- where n.nota is not null
 order by p.id_profesor, asig.asignatura, al.id_alumno;
 -- *** Subconsultas ***
 -- Cantidad de alumnos aprobados por ciudad, usando una subconsulta
@@ -109,7 +111,8 @@ join (
    from notas n
    join asignaturas asig on asig.id_asignatura = n.fk_asignatura
    group by asig.asignatura) media_asig 
-on media_asig.asignatura = asig.asignatura;
+on media_asig.asignatura = asig.asignatura
+where nota is not null;
 
 Select n.fk_alumno, al.nombre, al.apellido1, al.apellido2, asig.asignatura, n.nota, -- Subconsulta correlacionada
 (Select avg(nota) nota_media
@@ -117,7 +120,8 @@ Select n.fk_alumno, al.nombre, al.apellido1, al.apellido2, asig.asignatura, n.no
    where n.fk_asignatura = asig.id_asignatura) as media_asignatura
 from notas n
 join asignaturas asig on asig.id_asignatura = n.fk_asignatura
-join alumnos al on al.id_alumno = n.fk_alumno;
+join alumnos al on al.id_alumno = n.fk_alumno
+where nota is not null;
 
 -- Alumnos que están cursando asignaturas con los profesores de Málaga (subconsulta en JOIN)
 Select distinct al.id_alumno, al.nombre, al.apellido1, al.apellido2 -- , asig.asignatura, p.nombre, p.apellido1, p.apellido2, p.ciudad
