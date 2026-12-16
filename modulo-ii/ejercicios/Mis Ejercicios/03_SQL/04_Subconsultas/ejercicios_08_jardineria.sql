@@ -32,7 +32,8 @@ group by ciudad;
     -- y fecha de entrega de los pedidos que no han sido entregados a tiempo.
 Select id_pedido, fk_cliente, fecha_esperada, fecha_entrega 
 from pedidos
-where fecha_entrega > fecha_esperada;
+where datediff(fecha_esperada, fecha_entrega) < 0
+or (fecha_entrega is null and datediff(fecha_esperada, curdate()) < 0);
 -- 8 Devuelve un listado de los productos que nunca han aparecido en un pedido.
 Select id_producto, codigo_internacional_producto, nombre
 from productos
@@ -47,7 +48,7 @@ where id_empleado not in (select distinct fk_empleado_rep_ventas from clientes);
 Select id_cliente, nombre_cliente from clientes where ciudad ='Madrid' and fk_empleado_rep_ventas in (11,30);
 -- 12 Devuelve el nombre del puesto, nombre, apellidos y email del jefe de la empresa.
     -- select distinct puesto, count(id_empleado) from empleados group by puesto;
-Select nombre, apellido1, apellido2, email, puesto from empleados where puesto ='Director General';
+Select nombre, apellido1, apellido2, email, puesto from empleados where fk_jefe is null;
 -- 13 Devuelve un listado con los clientes que han realizado algún pedido pero no han realizado ningún pago, utilizando una subconsulta
 Select distinct nombre_cliente from clientes
 join pedidos pe on pe.fk_cliente = id_cliente
@@ -106,7 +107,7 @@ Select id_oficina, ciudad from oficinas order by ciudad;
 -- 22 Devuelve un listado con los datos de los empleados que no tienen clientes asociados y el nombre de su jefe asociado.
 Select e.*, jefes.* 
 from empleados e 
-join (select id_empleado id_jefe, nombre, apellido1, apellido2 from empleados) jefes on jefes.id_jefe = e.fk_jefe
+left join (select id_empleado id_jefe, nombre, apellido1, apellido2 from empleados) jefes on jefes.id_jefe = e.fk_jefe
 where e.id_empleado not in (select distinct fk_empleado_rep_ventas from clientes);
 -- 23 Devuelve el producto que más unidades tiene en stock.
 Select id_producto, nombre, cantidad_en_stock
@@ -342,8 +343,8 @@ where id_empleado not in (select distinct fk_empleado_rep_ventas from clientes);
 Select e.nombre, e.apellido1, e.apellido2, e.fk_jefe jefe, jefe.nombre, jefe.apellido1, jefe.apellido2, 
     jefe.fk_jefe super_jefe, super_jefe.nombre, super_jefe.apellido1, super_jefe.apellido2
 from empleados e
-join (select id_empleado, nombre, apellido1, apellido2, fk_jefe from empleados) jefe on jefe.id_empleado = e.fk_jefe
-join (select id_empleado, nombre, apellido1, apellido2 from empleados) super_jefe on super_jefe.id_empleado = jefe.fk_jefe;
+left join (select id_empleado, nombre, apellido1, apellido2, fk_jefe from empleados) jefe on jefe.id_empleado = e.fk_jefe
+left join (select id_empleado, nombre, apellido1, apellido2 from empleados) super_jefe on super_jefe.id_empleado = jefe.fk_jefe;
 -- 66 Muestre la suma total de todos los pagos que se realizaron para cada uno de los años que aparecen en la tabla pagos.
 Select year(fecha_pago) anio_pago, sum(total) from pagos group by anio_pago order by anio_pago;
 -- 67 Devuelve un listado que muestre solamente los clientes que no han realizado ningún pedido.
@@ -381,25 +382,62 @@ Select count(id_cliente), pais from clientes group by pais;
 
 -- 75 Lista las ventas totales de los productos que hayan facturado más de 3000 euros. 
     -- Se mostrará el nombre, unidades vendidas, total facturado y total facturado con impuestos (21% IVA).
-Select nombre, sum(unidades_vendidas), sum(total_facturado) total_facturado, sum(total_facturado_con_iva) 
+Select nombre, sum(unidades_vendidas) unidades_vendidas, sum(total_facturado) total_facturado, sum(total_facturado_con_iva) total_facturado_con_iva
 from (
-Select p.nombre, sum(dp.cantidad) unidades_vendidas, dp.precio_unidad, 
-    sum(dp.cantidad) * precio_unidad total_facturado, sum(dp.cantidad) * precio_unidad * 1.21 total_facturado_con_iva 
-from productos p 
-join detalles_pedido dp on dp.fk_producto = p.id_producto
-group by p.id_producto, dp.precio_unidad
-) facturacion
+        Select p.nombre, sum(dp.cantidad) unidades_vendidas, dp.precio_unidad, 
+            sum(dp.cantidad) * precio_unidad total_facturado, sum(dp.cantidad) * precio_unidad * 1.21 total_facturado_con_iva 
+        from productos p 
+        join detalles_pedido dp on dp.fk_producto = p.id_producto
+        group by p.id_producto, dp.precio_unidad
+    ) facturacion
 where total_facturado > 3000
 group by nombre
 order by nombre;
 -- 76 Calcula el número de productos diferentes que hay en cada uno de los pedidos.
+Select fk_pedido, count(fk_producto) cant_productos 
+from detalles_pedido 
+group by fk_pedido;
 -- 77 ¿Cuántos empleados hay en la compañía?
+Select count(id_empleado) cant_empleados from empleados;
 -- 78 Devuelve el nombre de los clientes a los que no se les ha entregado a tiempo un pedido.
+Select nombre_cliente
+from clientes
+where id_cliente = ANY (
+    Select fk_cliente from pedidos 
+    where datediff (fecha_esperada, fecha_entrega) > 0
+        or ( fecha_entrega is null and datediff (fecha_esperada, curdate()) > 0)
+);
 -- 79 Devuelve un listado que muestre solamente los empleados que no tienen una oficina asociada.
+Select id_empleado, nombre, apellido1, apellido2, fk_oficina
+from empleados 
+where fk_oficina is null;
 
 -- *** Vistas ***
--- 80 Escriba una vista que se llame listado_pagos_clientes que muestre un listado donde aparezcan todos los clientes y los pagos que ha realizado cada uno de ellos. La vista deberá tener las siguientes columnas: nombre y apellidos del cliente concatenados, teléfono, ciudad, pais, fecha_pago, total del pago, id de la transacción
--- 81 Escriba una vista que se llame listado_pedidos_clientes que muestre un listado donde aparezcan todos los clientes y los pedidos que ha realizado cada uno de ellos. La vista deáber tener las siguientes columnas: nombre y apellidos del cliente concatendados, teléfono, ciudad, pais, código del pedido, fecha del pedido, fecha esperada, fecha de entrega y la cantidad total del pedido, que será la suma del producto de todas las cantidades por el precio de cada unidad, que aparecen en cada línea de pedido.
+-- 80 Escriba una vista que se llame listado_pagos_clientes que muestre un listado donde aparezcan todos los clientes 
+    -- y los pagos que ha realizado cada uno de ellos. 
+    -- La vista deberá tener las siguientes columnas: nombre y apellidos del cliente concatenados, teléfono, ciudad, 
+        -- pais, fecha_pago, total del pago, id de la transacción
+Select c.nombre_cliente, c.telefono, c.ciudad, c.pais, 
+    pa.fecha_pago, pa.total total_pago, pa.id_transaccion 
+from clientes c
+LEFT join pagos pa on pa.fk_cliente = c.id_cliente;
+
+-- 81 Escriba una vista que se llame listado_pedidos_clientes que muestre un listado donde aparezcan todos los clientes 
+    -- y los pedidos que ha realizado cada uno de ellos. 
+    -- La vista deáber tener las siguientes columnas: nombre y apellidos del cliente concatendados, teléfono, ciudad, 
+        -- pais, código del pedido, fecha del pedido, fecha esperada, fecha de entrega 
+        -- y la cantidad total del pedido, que será la suma del producto de todas las cantidades por el precio de cada unidad, 
+        -- que aparecen en cada línea de pedido.
+Select c.nombre_cliente, c.telefono, c.ciudad, c.pais 
+    ,pe.id_pedido, pe.fecha_pedido, pe.fecha_esperada, pe.fecha_entrega
+    ,dp.cant_total_pedido
+from clientes c
+left join pedidos pe on pe.fk_cliente = c.id_cliente
+left join (
+    Select fk_pedido, sum(cantidad * precio_unidad) cant_total_pedido from detalles_pedido group by fk_pedido
+    )  dp on dp.fk_pedido = pe.id_pedido
+;
+
 -- 82 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes de la ciudad de Madrid que han realizado pagos.
 -- 83 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes que todavía no han recibido su pedido.
 -- 84 Utilice las vistas que ha creado en los pasos anteriores para calcular el número de pedidos que se ha realizado cada uno de los clientes.
