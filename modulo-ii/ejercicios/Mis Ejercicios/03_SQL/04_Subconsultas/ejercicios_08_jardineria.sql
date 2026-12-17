@@ -238,11 +238,29 @@ join empleados e on fk_empleado_rep_ventas = id_empleado
 join oficinas o on o.id_oficina = e.fk_oficina;
 -- 46 Devuelve un listado de los 20 productos más vendidos y el número total de unidades que se han vendido de cada uno. 
     -- El listado deberá estar ordenado por el número total de unidades vendidas.
-Select fk_producto, sum(cantidad) cant_total
-from detalles_pedido
-group by fk_producto
-order by cant_total desc
-limit 20;
+Select id_producto, nombre, sum(cantidad) cant
+from productos
+join detalles_pedido on id_producto = fk_producto
+group by id_producto
+having cant in (
+    Select * from (
+        Select distinct sum(cantidad) cant
+        from detalles_pedido
+        group by fk_producto
+        order by cant desc
+        limit 20
+    ) cantidades
+)
+order by cant desc;
+
+Select id_producto, nombre, ranking, cant 
+from (
+    select fk_producto, sum(cantidad) cant, dense_rank() over (order by sum(cantidad) desc) ranking
+    from detalles_pedido
+    group by fk_producto
+) ranking
+join productos on fk_producto = id_producto
+where ranking < 20;
 -- 47 Devuelve el listado de clientes donde aparezca el nombre del cliente, 
     -- el nombre y primer apellido de su representante de ventas y la ciudad donde está su oficina.
 Select c.nombre_cliente, e.nombre nombre_representante, e.apellido1, e.apellido2, o.ciudad
@@ -296,7 +314,7 @@ where id_oficina <> ALL (
     join detalles_pedido on fk_pedido = id_pedido
     join productos on id_producto = fk_producto
     join gamas_productos on id_gama = fk_gama
-    where gama ='Frutales'
+    where gama ='Frutales' 
     );
 -- 55 Devuelve un listado con el nombre de los todos los clientes españoles.
 Select nombre_cliente -- , pais 
