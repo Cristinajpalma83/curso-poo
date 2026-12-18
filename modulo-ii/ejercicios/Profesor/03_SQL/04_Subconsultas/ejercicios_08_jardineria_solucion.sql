@@ -116,15 +116,50 @@ order by total desc;
                          from detalles_pedido
                          group by fk_producto) cantidades);
 
--- 18 Devuelve un listado que muestre los empleados que no tienen una oficina asociada y los que no tienen un cliente asociado.
+    -- usando la funcion rank()
+    select id_producto, nombre, cant
+    from productos
+    join (select fk_producto, sum(cantidad) cant, rank() over(order by sum(cantidad) desc) ranking
+            from detalles_pedido
+            group by fk_producto) rank_    on id_producto = fk_producto
+    where ranking = 1;
 
+    select id_producto, nombre
+    from productos
+    where (id_producto, 1) in (select fk_producto, rank() over(order by sum(cantidad) desc) ranking
+                               from detalles_pedido
+                               group by fk_producto);
+
+-- 18 Devuelve un listado que muestre los empleados que no tienen una oficina asociada y los que no tienen un cliente asociado.
 -- 20 ¿Cuántos clientes existen con domicilio en la ciudad de Madrid?
 -- 21 Devuelve un listado con el código de oficina y la ciudad donde hay oficinas.
 -- 22 Devuelve un listado con los datos de los empleados que no tienen clientes asociados y el nombre de su jefe asociado.
+select e.id_empleado, e.nombre, e.apellido1, j.id_empleado id_jefe, j.nombre nombre_jefe, j.apellido1 apellido_jefe
+from empleados e
+left join empleados j on e.fk_jefe = j.id_empleado
+where not exists (select * from clientes where fk_empleado_rep_ventas = e.id_empleado);
+
 -- 23 Devuelve el producto que más unidades tiene en stock.
+select id_producto, nombre, cantidad_en_stock
+from productos
+where cantidad_en_stock = (select max(cantidad_en_stock) from productos);
+
 -- 24 Muestra el nombre de los clientes que no hayan realizado pagos junto con el nombre de sus representantes de ventas.
 -- 25 Devuelve un listado con la ciudad y el teléfono de las oficinas de España.
--- 26 La facturación que ha tenido la empresa en toda la historia, indicando la base imponible, el IVA y el total facturado. La base imponible se calcula sumando el coste del producto por el número de unidades vendidas de la tabla detalle_pedido. El IVA es el 21 % de la base imponible, y el total la suma de los dos campos anteriores.
+-- 26 La facturación que ha tenido la empresa en toda la historia, indicando la base imponible, el IVA y el total facturado. 
+    -- La base imponible se calcula sumando el coste del producto por el número de unidades vendidas de la tabla detalle_pedido. 
+    -- El IVA es el 21 % de la base imponible, y el total la suma de los dos campos anteriores.
+select 
+    sum(cantidad * precio_unidad) base_imponible, 
+    sum(cantidad * precio_unidad) * 0.21 iva, 
+    sum(cantidad * precio_unidad) * 1.21 total
+from detalles_pedido; 
+
+-- con subconsulta
+select base base_imponible, base * 0.21 iva, base * 1.21 total
+from (select sum(cantidad * precio_unidad) base
+      from detalles_pedido) facturado;
+
 -- 27 Devuelve un listado con el nombre, apellidos y email de los empleados cuyo jefe tiene un código de jefe igual a 7.
 -- 28 Lista la dirección de las oficinas que tengan clientes en Fuenlabrada.
 -- 29 Devuelve un listado de todos los pedidos que fueron rechazados en 2009.
@@ -132,19 +167,54 @@ order by total desc;
 -- 31 Devuelve un listado que muestre solamente los clientes que no han realizado ningún pago.
 -- 32 Devuelve un listado con los clientes que han realizado algún pedido pero no han realizado ningún pago.
 -- 33 Calcula la suma de la cantidad total de todos los productos que aparecen en cada uno de los pedidos.
+select fk_pedido id_pedido, sum(cantidad) cantidades
+from detalles_pedido
+group by fk_pedido;
+
 -- 34 Devuelve un listado de las diferentes gamas de producto que ha comprado cada cliente.
+select distinct id_cliente, nombre, gama
+from clientes
+join pedidos on id_cliente = fk_cliente
+join detalles_pedido on id_pedido = fk_pedido
+join productos on fk_producto = id_producto
+join gamas_productos on fk_gama = id_gama; 
+
 -- 35 Devuelve un listado que muestre solamente los empleados que no tienen un cliente asociado.
 -- 36 Devuelve un listado con los distintos estados por los que puede pasar un pedido.
 -- 37 Devuelve un listado con todos los productos que pertenecen a la gama Ornamentales y que tienen más de 100 unidades en stock. El listado deberá estar ordenado por su precio de venta, mostrando en primer lugar los de mayor precio.
 -- 38 Calcula el precio de venta del producto más caro y más barato en una misma consulta.
 -- 39 Devuelve el nombre de los clientes y el nombre de sus representantes junto con la ciudad de la oficina a la que pertenece el representante.
 -- 40 Devuelve el nombre de los representantes de ventas y el número de clientes al que atiende cada uno.
+select id_empleado, nombre, apellido1, count(id_cliente) cant_clientes
+from empleados
+join clientes on id_empleado = fk_empleado_rep_ventas
+group by id_empleado;
+
 -- 41 Devuelve el nombre del cliente, el nombre y primer apellido de su representante de ventas y el número de teléfono de la oficina del representante de ventas, de aquellos clientes que no hayan realizado ningún pago.
 -- 42 Devuelve el nombre de los clientes que hayan hecho pedidos en 2008 ordenados alfabéticamente de menor a mayor.
 -- 43 Devuelve el nombre, los apellidos y el email de los empleados que están a cargo de Alberto Soria.
 -- 44 Devuelve un listado de los productos que han aparecido en un pedido alguna vez.
 -- 45 Devuelve el nombre de los clientes que han hecho pagos y el nombre de sus representantes junto con la ciudad de la oficina a la que pertenece el representante.
--- 46 Devuelve un listado de los 20 productos más vendidos y el número total de unidades que se han vendido de cada uno. El listado deberá estar ordenado por el número total de unidades vendidas.
+-- 46 Devuelve un listado de los 20 productos más vendidos y el número total de unidades que se han vendido de cada uno. 
+    -- El listado deberá estar ordenado por el número total de unidades vendidas.
+    select id_producto, nombre, sum(cantidad) cant
+    from productos
+    join detalles_pedido on id_producto = fk_producto
+    group by id_producto
+    having cant in (select * 
+                    from (select distinct sum(cantidad) cant
+                          from detalles_pedido
+                          group by fk_producto
+                          order by cant desc limit 20)cantidades )
+    order by cant desc;
+
+    select id_producto, nombre, ranking, cant
+    from (select fk_producto, sum(cantidad) cant, dense_rank() over(order by sum(cantidad) desc) ranking
+          from detalles_pedido
+          group by fk_producto) ranking
+    join productos on fk_producto = id_producto
+    where ranking <= 20;
+
 -- 47 Devuelve el listado de clientes donde aparezca el nombre del cliente, el nombre y primer apellido de su representante de ventas y la ciudad donde está su oficina.
 -- 48 Devuelve un listado con el código de cliente de aquellos clientes que realizaron algún pago en 2008. Tenga en cuenta que deberá eliminar aquellos códigos de cliente que aparezcan repetidos. Resuelva la consulta: Utilizando la función YEAR de MySQL., Utilizando la función DATE_FORMAT de MySQL., Sin utilizar ninguna de las funciones anteriores.
 -- 49 Obtén un listado con el nombre de cada cliente y el nombre y apellido de su representante de ventas.
@@ -152,7 +222,21 @@ order by total desc;
 -- 51 Los clientes cuyo límite de crédito sea mayor que los pagos que haya realizado. (Sin utilizar INNER JOIN).
 -- 52 Devuelve un listado con el nombre de los empleados junto con el nombre de sus jefes.
 -- 53 ¿Cuántos pedidos hay en cada estado? Ordena el resultado de forma descendente por el número de pedidos.
--- 54 Devuelve las oficinas donde no trabajan ninguno de los empleados que hayan sido los representantes de ventas de algún cliente que haya realizado la compra de algún producto de la gama Frutales.
+-- 54 Devuelve las oficinas donde no trabajan ninguno de los empleados que hayan sido los representantes de ventas de algún cliente 
+    -- que haya realizado la compra de algún producto de la gama Frutales.
+select *
+from oficinas
+where id_oficina not in(
+                        select distinct fk_oficina
+                        from empleados
+                        join clientes on id_empleado = fk_empleado_rep_ventas
+                        join pedidos on id_cliente = fk_cliente
+                        join detalles_pedido on id_pedido = fk_pedido
+                        join productos on fk_producto = id_producto
+                        join gamas_productos on fk_gama = id_gama
+                        where fk_oficina is not NULL
+                            and lower(gama) = 'frutales');
+
 -- 55 Devuelve un listado con el nombre de los todos los clientes españoles.
 -- 56 Devuelve un listado que muestre solamente los empleados que no tienen un cliente asociado junto con los datos de la oficina donde trabajan.
 -- 57 Devuelve el producto que menos unidades tiene en stock.
