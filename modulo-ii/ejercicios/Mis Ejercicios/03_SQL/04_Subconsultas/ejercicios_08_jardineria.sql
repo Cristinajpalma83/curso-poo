@@ -422,8 +422,8 @@ Select nombre_cliente
 from clientes
 where id_cliente = ANY (
     Select fk_cliente from pedidos 
-    where datediff (fecha_esperada, fecha_entrega) > 0
-        or ( fecha_entrega is null and datediff (fecha_esperada, curdate()) > 0)
+    where datediff (fecha_esperada, fecha_entrega) < 0
+        or ( fecha_entrega is null and datediff (fecha_esperada, curdate()) < 0)
 );
 -- 79 Devuelve un listado que muestre solamente los empleados que no tienen una oficina asociada.
 Select id_empleado, nombre, apellido1, apellido2, fk_oficina
@@ -435,10 +435,13 @@ where fk_oficina is null;
     -- y los pagos que ha realizado cada uno de ellos. 
     -- La vista deberá tener las siguientes columnas: nombre y apellidos del cliente concatenados, teléfono, ciudad, 
         -- pais, fecha_pago, total del pago, id de la transacción
+CREATE OR REPLACE VIEW listado_pagos_clientes AS
 Select c.nombre_cliente, c.telefono, c.ciudad, c.pais, 
     pa.fecha_pago, pa.total total_pago, pa.id_transaccion 
 from clientes c
 LEFT join pagos pa on pa.fk_cliente = c.id_cliente;
+
+select * from listado_pagos_clientes;
 
 -- 81 Escriba una vista que se llame listado_pedidos_clientes que muestre un listado donde aparezcan todos los clientes 
     -- y los pedidos que ha realizado cada uno de ellos. 
@@ -446,6 +449,7 @@ LEFT join pagos pa on pa.fk_cliente = c.id_cliente;
         -- pais, código del pedido, fecha del pedido, fecha esperada, fecha de entrega 
         -- y la cantidad total del pedido, que será la suma del producto de todas las cantidades por el precio de cada unidad, 
         -- que aparecen en cada línea de pedido.
+CREATE OR REPLACE VIEW listado_pedidos_clientes AS
 Select c.nombre_cliente, c.telefono, c.ciudad, c.pais 
     ,pe.id_pedido, pe.fecha_pedido, pe.fecha_esperada, pe.fecha_entrega
     ,dp.cant_total_pedido
@@ -456,8 +460,20 @@ left join (
     )  dp on dp.fk_pedido = pe.id_pedido
 ;
 
--- 82 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes de la ciudad de Madrid que han realizado pagos.
--- 83 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes que todavía no han recibido su pedido.
--- 84 Utilice las vistas que ha creado en los pasos anteriores para calcular el número de pedidos que se ha realizado cada uno de los clientes.
--- 85 Utilice las vistas que ha creado en los pasos anteriores para calcular el valor del pedido máximo y mínimo que ha realizado cada cliente.
-
+Select * from listado_pedidos_clientes;
+-- 82 Utilice las vistas que ha creado en los pasos anteriores para devolver 
+    -- un listado de los clientes de la ciudad de Madrid que han realizado pagos.    
+select distinct nombre_cliente from listado_pagos_clientes where ciudad = 'Madrid' and total_pago is not null;
+-- 83 Utilice las vistas que ha creado en los pasos anteriores para devolver 
+    -- un listado de los clientes que todavía no han recibido su pedido.
+Select distinct nombre_cliente from listado_pedidos_clientes where fecha_entrega is null;    
+-- 84 Utilice las vistas que ha creado en los pasos anteriores para 
+    -- calcular el número de pedidos que se ha realizado cada uno de los clientes.
+Select nombre_cliente, count(id_pedido) 
+from listado_pedidos_clientes
+group by nombre_cliente;
+-- 85 Utilice las vistas que ha creado en los pasos anteriores para 
+    -- calcular el valor del pedido máximo y mínimo que ha realizado cada cliente.
+Select nombre_cliente, max(cant_total_pedido), min(cant_total_pedido) 
+from listado_pedidos_clientes
+group by nombre_cliente;
