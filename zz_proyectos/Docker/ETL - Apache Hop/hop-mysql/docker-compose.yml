@@ -1,0 +1,35 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: hop-mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: etl_db
+      MYSQL_USER: hop_user
+      MYSQL_PASSWORD: hop_password
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  hop-web:
+    image: apache/hop-web:latest
+    container_name: hop-web-gui
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    ports:
+      - "8088:8080"
+    environment:
+      # Descarga e instala automáticamente el driver de MySQL al iniciar [1.2.4, 1.3.1]
+      HOP_DRIVERS_DOWNLOAD: mysql
+      HOP_DRIVERS_ACCEPT_LICENSE: "true"
+      # Carpeta persistente para configuración y proyectos [1.2.4]
+      HOP_CONFIG_FOLDER: /hop/config
+    volumes:
+      - ./config:/hop/config
+      - ./proyectos:/hop/projects
+
+volumes:
+  mysql_data:

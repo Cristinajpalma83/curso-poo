@@ -1,0 +1,23 @@
+Inicia los contenedores.
+------------------------ 
+	Abre una terminal (PowerShell, CMD o Terminal) dentro de la carpeta hop-mysql y ejecuta:
+
+docker compose up -d
+
+Abre Apache Hop. 
+-----------------
+	Entra en tu navegador y ve a http://localhost:8088/ui. Verás la interfaz completa de diseño de pipelines y workflows.
+
+
+Configura la conexión a MySQL en Hop.
+--------------------------------------
+	• Crea un nuevo proyecto apuntando a la carpeta /hop/projects (así tus archivos .hpl y .hwf se guardarán directamente en la carpeta proyectos de tu PC).
+	• Ve a la pestaña Metadata (icono izquierdo) → Relational Database Connection → New.
+	• Rellena los datos con estos valores exactos (Docker conecta ambos servicios por su nombre):
+		• Connection type: MySQL 8+
+		• Server host name: mysql (es el nombre del servicio en el docker-compose.yml)
+		• Port number: 3308
+		• Database name: etl_db
+		• Username: hop_user
+		• Password: hop_password
+	• Pulsa Test para verificar que la conexión funciona correctamente.
